@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#101214">
+<title>Hookah Lab</title>
+<style>
+:root{--bg:#101214;--panel:#191d20;--line:#30383d;--text:#f1f0eb;--muted:#9ba5a8;--gold:#d5ad70}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(ellipse at 80% -10%,#293034 0,transparent 40%),var(--bg);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.shell{max-width:1180px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 18px max(48px,env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:42px;height:42px;border:1px solid #5b5143;border-radius:13px;display:grid;place-items:center;color:var(--gold);font-size:21px;background:linear-gradient(145deg,#282724,#141617)}
+h1{font-size:19px;letter-spacing:.18em;margin:0;font-weight:750}
+.sub{font-size:10px;letter-spacing:.22em;color:var(--muted);margin-top:3px}
+.topright{color:var(--muted);font-size:11px;text-align:right}
+.nav{display:flex;gap:7px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:20px}
+.nav button,.btn{border:1px solid var(--line);background:#171b1e;color:#cbd0cf;border-radius:10px;padding:10px 13px;min-height:42px}
+.nav button.active{background:#343027;color:#f0d6ad;border-color:#796747}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#171513;font-weight:700}
+.btn.subtle{background:transparent}
+.btn.danger{color:#e4aaaa;border-color:#624242}
+.view{display:none}.view.active{display:block}
+.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:16px}
+.eyebrow{color:var(--gold);font-size:10px;letter-spacing:.2em;text-transform:uppercase}
+.sectionhead h2{font-size:23px;margin:4px 0 0}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px}
+.panel{background:linear-gradient(160deg,#1c2124,#171b1e);border:1px solid var(--line);border-radius:17px;padding:17px;min-width:0}
+.panel h3{font-size:15px;margin:0 0 14px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:12px;color:#b8c0c0}
+.field input,.field textarea,.field select{width:100%;background:#111517;border:1px solid #343d41;color:var(--text);border-radius:9px;padding:11px;outline:none;min-height:42px}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#a68b61}
+.field textarea{min-height:72px;resize:vertical}
+.bowlwrap{display:grid;place-items:center;padding:6px 0 10px}
+.bowl{width:min(100%,340px);aspect-ratio:1;position:relative;border-radius:50%;background:radial-gradient(circle at 45% 38%,#555b5c 0,#292f31 42%,#111516 66%,#07090a 72%);box-shadow:inset 0 0 0 8px #343a3b,inset 0 0 0 13px #111516,0 18px 35px #0009;overflow:hidden;border:1px solid #596064}
+.bowl:before{content:"";position:absolute;inset:8%;border-radius:50%;border:2px solid #72787955;pointer-events:none;z-index:3}
+.bowl:after{content:"";position:absolute;inset:18%;border-radius:50%;border:1px dashed #bfc2bd30;pointer-events:none;z-index:3}
+.bowl canvas,.bowl img{position:absolute;inset:0;width:100%;height:100%}
+.bowl canvas{touch-action:none;cursor:crosshair}
+.bowl img{object-fit:fill;z-index:1;pointer-events:none}
+.bowlcenter{position:absolute;inset:38%;border-radius:50%;background:radial-gradient(circle,#252a2b,#0d1011);border:2px solid #777d7d55;pointer-events:none;z-index:2;display:grid;place-items:center;color:#a6aaa7;font-size:9px;letter-spacing:.12em;text-align:center}
+.bowlcenter.plain{border-color:#777d7d33;font-size:0}
+.bowlhint{font-size:11px;color:var(--muted);text-align:center;margin-top:4px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.swatch{width:34px;height:34px;border-radius:50%;border:2px solid #ffffff55;padding:0}
+.swatch.selected{outline:2px solid var(--gold);outline-offset:3px}
+.range{width:110px;accent-color:var(--gold)}
+.addrow{display:grid;grid-template-columns:1fr 44px;gap:8px;align-items:end}
+.essencelist{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.essence{display:flex;align-items:center;gap:10px;background:#12171a;border:1px solid #30383d;border-radius:10px;padding:9px 10px}
+.dot{width:13px;height:13px;border-radius:50%;flex:0 0 auto}
+.essencename{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pct{color:#d8c6a8;font-variant-numeric:tabular-nums;font-size:13px;min-width:48px;text-align:right}
+.iconbtn{border:0;background:transparent;color:#aab2b2;font-size:19px;min-width:34px;min-height:34px}
+.small{font-size:11px;color:var(--muted)}
+.ratingrow{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;margin:10px 0}
+.stars{display:flex;gap:4px}
+.star{border:0;background:none;color:#4c5354;font-size:24px;padding:0;line-height:1;min-width:32px;min-height:32px}
+.star.on{color:var(--gold)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.recipe{background:linear-gradient(150deg,#202629,#171b1e);border:1px solid var(--line);border-radius:15px;padding:15px;cursor:pointer;transition:.18s}
+.recipe:hover{transform:translateY(-2px);border-color:#756448}
+.recipe h3{margin:4px 0 6px;font-size:17px}
+.recipe .meta{color:var(--muted);font-size:11px}
+.tag{display:inline-block;padding:4px 8px;border:1px solid #3d4648;border-radius:30px;color:#bdc4c1;font-size:10px;margin:3px 3px 0 0}
+.tag.off{border-color:#6d4343;color:#e0aaaa}
+.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed #394245;border-radius:14px}
+.footer{margin-top:24px;padding-top:14px;border-top:1px solid var(--line);color:#778184;font-size:10px}
+.hidden{display:none!important}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filters button.active{background:#343027;color:#f0d6ad;border-color:#796747}
+.stockrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.stockname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status{font-size:10px;padding:5px 9px;border-radius:20px;border:1px solid #3d4648;color:#bdc4c1;white-space:nowrap}
+.status.on{border-color:#4f6a52;color:#a8c8a8}
+.status.off{border-color:#6d4343;color:#e0aaaa}
+.evalcard{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:#15191c}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}.topright{display:none}}
+@media(max-width:520px){.shell{padding:16px 12px max(42px,env(safe-area-inset-bottom))}.cards{grid-template-columns:1fr}.sectionhead{align-items:start;flex-direction:column}.nav button{padding:9px 10px;font-size:12px}.ratingrow{grid-template-columns:1fr;gap:4px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="top">
+ <div class="brand"><div class="mark">◉</div><div><h1>HOOKAH LAB</h1><div class="sub">PERSONAL MIX CATALOG</div></div></div>
+ <div class="topright">CATÁLOGO PESSOAL <span style="color:var(--gold)">●</span> V.1.3</div>
+</header>
+<nav class="nav">
+ <button class="active" data-view="lab">＋ Laboratório</button>
+ <button data-view="evaluate">★ Avaliação</button>
+ <button data-view="recipes">▦ Receitas</button>
+ <button data-view="menu">☷ Cardápio</button>
+ <button data-view="stock">◈ Essências</button>
+ <button data-view="backup">⇅ Backup</button>
+</nav>
+
+<section class="view active" id="lab">
+ <div class="sectionhead"><div><div class="eyebrow">Montagem visual</div><h2>Nova receita</h2></div><span class="muted small">Adicione as essências e monte o rosh</span></div>
+ <div class="grid">
+  <div class="panel">
+   <h3>01 / Identificação</h3>
+   <div class="field"><label>Nome da receita</label><input id="recipeName" placeholder="Ex.: Noite Tropical"></div>
+   <h3>02 / Essências utilizadas</h3>
+   <div class="small" style="margin-bottom:8px">Somente essências disponíveis no estoque podem ser adicionadas.</div>
+   <div class="addrow">
+    <div class="field" style="margin:0"><label>Essência disponível</label><select id="labEssence"></select></div>
+    <button class="btn" id="addLabEssence">＋</button>
+   </div>
+   <div class="essencelist" id="labEssences"></div>
+   <h3>03 / Desenho da montagem</h3>
+   <div class="bowlwrap"><div class="bowl"><canvas id="draw" width="600" height="600"></canvas><div class="bowlcenter">CENTRO<br>DO ROSH</div></div></div>
+   <div class="bowlhint">As cores aparecem conforme as essências adicionadas. O percentual é calculado pela área pintada.</div>
+   <div class="toolbar" id="palette"></div>
+   <div class="toolbar"><button class="btn" id="eraser">Borracha</button><button class="btn" id="clearDraw">Limpar desenho</button><label class="small">Pincel <input id="brush" type="range" min="12" max="75" value="34" class="range"></label></div>
+   <div class="field"><label>Observações da montagem</label><textarea id="buildNotes" placeholder="Anotações livres sobre a composição..."></textarea></div>
+  </div>
+  <div class="panel">
+   <h3>04 / Composição automática</h3>
+   <div class="small" style="margin-bottom:12px">Os percentuais são calculados pela proporção de área pintada de cada essência.</div>
+   <div class="essencelist" id="composition"></div>
+   <div class="field"><label>Observação geral</label><textarea id="generalNotes" placeholder="O que você quer lembrar desta receita?"></textarea></div>
+   <div class="toolbar"><button class="btn primary" id="saveRecipe" style="flex:1">Salvar receita</button><button class="btn subtle" id="resetForm">Limpar</button></div>
+   <div class="small" id="saveStatus" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="evaluate">
+ <div class="sectionhead"><div><div class="eyebrow">Experiência fumada</div><h2>Avaliar receita</h2></div></div>
+ <div class="grid">
+  <div class="panel">
+   <h3>Selecionar receita</h3>
+   <div class="field"><label>Receita</label><select id="evalRecipe"></select></div>
+   <h3 style="margin-top:16px">Nova avaliação</h3>
+   <div id="evalRatings"></div>
+   <div class="field" style="margin-top:12px"><label>Comentários da sessão</label><textarea id="evalComments" placeholder="O que cada um comentou?"></textarea></div>
+   <button class="btn primary" id="saveEvaluation" style="width:100%">Salvar avaliação</button>
+   <div class="small" id="evalStatus" style="margin-top:8px"></div>
+  </div>
+  <div class="panel">
+   <h3>Avaliações registradas</h3>
+   <div id="evalHistory"></div>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="recipes">
+ <div class="sectionhead"><div><div class="eyebrow">Arquivo de receitas</div><h2>Receitas registradas</h2></div><input id="searchRecipes" placeholder="Buscar receita ou essência..." style="background:#111517;border:1px solid var(--line);color:var(--text);padding:11px;border-radius:9px;min-height:42px"></div>
+ <div id="recipeList" class="cards"></div>
+</section>
+
+<section class="view" id="menu">
+ <div class="sectionhead"><div><div class="eyebrow">Seleção da próxima sessão</div><h2>Cardápio</h2></div></div>
+ <div class="filters">
+  <button class="active" data-filter="can">Posso montar</button>
+  <button data-filter="all">Todas as receitas</button>
+ </div>
+ <div id="menuList" class="cards"></div>
+</section>
+
+<section class="view" id="stock">
+ <div class="sectionhead"><div><div class="eyebrow">Biblioteca de sabores</div><h2>Essências</h2></div></div>
+ <div class="grid">
+  <div class="panel"><h3>Adicionar essência ao catálogo</h3>
+   <div class="field"><label>Nome</label><input id="stockName" placeholder="Nome da essência"></div>
+   <div class="field"><label>Cor de identificação</label><input id="stockColor" type="color" value="#d39a55" style="height:46px;padding:4px"></div>
+   <button class="btn primary" id="addStock" style="width:100%">Adicionar ao catálogo</button>
+  </div>
+  <div class="panel"><h3>Essências cadastradas</h3><div id="stockList"></div></div>
+ </div>
+</section>
+
+<section class="view" id="backup">
+ <div class="sectionhead"><div><div class="eyebrow">Segurança dos dados</div><h2>Backup</h2></div></div>
+ <div class="grid">
+  <div class="panel"><h3>Exportar dados</h3>
+   <p class="small">Gera um arquivo JSON com essências, receitas, desenhos, avaliações e histórico.</p>
+   <button class="btn primary" id="exportData" style="width:100%">Exportar backup JSON</button>
+  </div>
+  <div class="panel"><h3>Importar backup</h3>
+   <p class="small">A importação substitui os dados atuais após confirmação. Exporte um backup antes de importar.</p>
+   <input id="importFile" type="file" accept=".json,application/json" style="width:100%;background:#111517;border:1px solid #343d41;color:var(--text);border-radius:9px;padding:10px">
+   <div class="small" id="importStatus" style="margin-top:10px"></div>
+  </div>
+ </div>
+</section>
+
+<div class="footer">HOOKAH LAB · Dados salvos neste navegador. Faça exportações periódicas para manter uma cópia de segurança. O registro não avalia nem reduz os riscos associados à fumaça do narguilé.</div>
+</div>
+
+<div id="detailModal" class="hidden" style="position:fixed;inset:0;background:#000b;z-index:20;overflow:auto;padding:18px">
+ <div class="panel" style="max-width:640px;margin:4vh auto;padding:20px">
+  <div style="display:flex;justify-content:space-between;gap:10px"><div><div class="eyebrow">Ficha arquivada</div><h2 id="detailTitle" style="margin:4px 0 12px"></h2></div><button class="btn" id="closeDetail">Fechar ×</button></div>
+  <div id="detailBody"></div>
+  <div class="toolbar" style="margin-top:16px"><button class="btn danger" id="deleteRecipe">Excluir receita</button></div>
+ </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const STORE_STOCK="hl_stock",STORE_RECIPES="hl_recipes";
+const defaultStock=[
+ {name:"Menta",color:"#67a99b",available:true},{name:"Uva",color:"#8d79b5",available:true},{name:"Manga",color:"#d69b4e",available:true},
+ {name:"Morango",color:"#c66d78",available:true},{name:"Melancia",color:"#78a76d",available:true},{name:"Limão",color:"#b7bd62",available:true}
+];
+const criteria=["Sabor","Fumaça percebida","Duração percebida","Satisfação geral"];
+let stock=migrateStock(JSON.parse(localStorage.getItem(STORE_STOCK)||"null")||defaultStock);
+let recipes=migrateRecipes(JSON.parse(localStorage.getItem(STORE_RECIPES)||"[]"));
+let labEssences=[],selectedColor="",erasing=false,drawing=false,currentDetail=null,menuFilter="can";
+const canvas=$("draw"),ctx=canvas.getContext("2d");
+
+function migrateStock(data){if(!Array.isArray(data))return structuredClone(defaultStock);return data.map(s=>({name:s.name||"Essência",color:s.color||"#777777",available:s.available!==false}))}
+function migrateRecipes(data){if(!Array.isArray(data))return[];return data.map(r=>{let sessions=Array.isArray(r.sessions)&&r.sessions.length?r.sessions:(r.ratings&&Object.keys(r.ratings).length?[{id:String(Date.now())+Math.random(),createdAt:r.created||new Date().toISOString(),ratings:r.ratings,comments:r.sessionNotes||"",legacy:true}]:[]);return {...r,sessions}})}
+function saveData(){localStorage.setItem(STORE_STOCK,JSON.stringify(stock));localStorage.setItem(STORE_RECIPES,JSON.stringify(recipes))}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return (crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random())}
+function nav(view){document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===view));if(view==="recipes")renderRecipes();if(view==="menu")renderMenu();if(view==="stock")renderStock();if(view==="evaluate")renderEvaluate()}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>nav(b.dataset.view));
+
+function availableStock(){return stock.filter(s=>s.available)}
+function renderLabEssenceSelect(){let sel=$("labEssence");let list=availableStock();sel.innerHTML=list.length?list.map(s=>`<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join(""):'<option value="">Nenhuma essência disponível</option>';sel.disabled=!list.length}
+function addLabEssence(){let name=$("labEssence").value;if(!name)return;if(labEssences.some(x=>x.name===name))return;let s=stock.find(x=>x.name===name);labEssences.push({name:s.name,color:s.color,measure:"",percent:0});if(!selectedColor)selectedColor=s.color;renderLabEssences();renderPalette();renderComposition()}
+$("addLabEssence").onclick=addLabEssence;
+function renderLabEssences(){let root=$("labEssences");root.innerHTML="";if(!labEssences.length){root.innerHTML='<div class="small">Adicione as essências que serão usadas nesta receita.</div>';return}
+labEssences.forEach((e,i)=>{let row=document.createElement("div");row.className="essence";row.innerHTML=`<span class="dot" style="background:${e.color}"></span><span class="essencename">${escapeHtml(e.name)}</span><input placeholder="Medida visual" value="${escapeHtml(e.measure)}" style="width:110px;background:#111517;border:1px solid #343d41;color:var(--text);border-radius:8px;padding:8px;font-size:12px"><span class="pct">${e.percent||0}%</span><button class="iconbtn" title="Remover">×</button>`;
+row.querySelector("input").oninput=ev=>e.measure=ev.target.value;row.querySelector(".iconbtn").onclick=()=>{labEssences.splice(i,1);if(selectedColor===e.color)selectedColor=labEssences[0]?.color||"";renderLabEssences();renderPalette();renderComposition();if(!labEssences.length)clearCanvas();else recalculatePercentages()};root.append(row)})}
+function renderPalette(){let p=$("palette");p.innerHTML="";if(!labEssences.length){p.innerHTML='<span class="small">Adicione essências para liberar as cores.</span>';return}
+labEssences.forEach(e=>{let b=document.createElement("button");b.className="swatch"+(selectedColor===e.color&&!erasing?" selected":"");b.style.background=e.color;b.title=e.name;b.onclick=()=>{selectedColor=e.color;erasing=false;renderPalette()};p.append(b)})}
+function renderComposition(){let root=$("composition");root.innerHTML="";if(!labEssences.length){root.innerHTML='<div class="small">Nenhuma essência adicionada.</div>';return}
+labEssences.forEach(e=>{let row=document.createElement("div");row.className="essence";row.innerHTML=`<span class="dot" style="background:${e.color}"></span><span class="essencename">${escapeHtml(e.name)}</span><span class="pct">${e.percent||0}%</span>`;root.append(row)})}
+
+function clearCanvas(){ctx.clearRect(0,0,canvas.width,canvas.height);recalculatePercentages()}
+function point(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+function startDraw(e){if(!selectedColor&&!erasing)return;drawing=true;canvas.setPointerCapture(e.pointerId);let p=point(e);ctx.save();ctx.beginPath();ctx.arc(300,300,300,0,Math.PI*2);ctx.clip();ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineCap="round";ctx.lineJoin="round";ctx.lineWidth=Number($("brush").value);ctx.strokeStyle=selectedColor;ctx.globalCompositeOperation=erasing?"destination-out":"source-over";ctx.lineTo(p.x+.1,p.y+.1);ctx.stroke()}
+function moveDraw(e){if(!drawing)return;let p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke()}
+function stopDraw(){if(!drawing)return;drawing=false;ctx.restore();recalculatePercentages()}
+canvas.addEventListener("pointerdown",startDraw);canvas.addEventListener("pointermove",moveDraw);canvas.addEventListener("pointerup",stopDraw);canvas.addEventListener("pointercancel",stopDraw);
+$("eraser").onclick=()=>{erasing=!erasing;$("eraser").textContent=erasing?"Borracha ativa":"Borracha";renderPalette()};
+$("clearDraw").onclick=clearCanvas;
+
+function hexToRgb(hex){let v=hex.replace("#","");if(v.length===3)v=v.split("").map(x=>x+x).join("");return{r:parseInt(v.slice(0,2),16),g:parseInt(v.slice(2,4),16),b:parseInt(v.slice(4,6),16)}}
+function recalculatePercentages(){let counts={},total=0;if(labEssences.length){let colors=labEssences.map(e=>{let c=hexToRgb(e.color);c.name=e.name;return c});let data=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+for(let i=0;i<data.length;i+=4){if(data[i+3]<40)continue;let r=data[i],g=data[i+1],b=data[i+2];let best=null,bestDist=Infinity;for(let c of colors){let d=(r-c.r)**2+(g-c.g)**2+(b-c.b)**2;if(d<bestDist){bestDist=d;best=c}}if(best&&bestDist<6500){counts[best.name]=(counts[best.name]||0)+1;total++}}}
+labEssences.forEach(e=>{e.percent=total?Math.round((counts[e.name]||0)/total*100):0});
+renderLabEssences();renderComposition()}
+
+function resetForm(){["recipeName","buildNotes","generalNotes"].forEach(id=>$(id).value="");clearCanvas();labEssences=[];selectedColor="";renderLabEssenceSelect();renderLabEssences();renderPalette();renderComposition();$("saveStatus").textContent=""}
+$("resetForm").onclick=resetForm;
+function saveRecipe(){let name=$("recipeName").value.trim();if(!name){$("saveStatus").textContent="Dê um nome à receita antes de salvar.";return}
+if(!labEssences.length){$("saveStatus").textContent="Adicione pelo menos uma essência utilizada.";return}
+let rec={id:uid(),name,buildNotes:$("buildNotes").value,generalNotes:$("generalNotes").value,ingredients:labEssences.map(e=>({name:e.name,color:e.color,measure:e.measure,percent:e.percent||0})),drawing:canvas.toDataURL("image/png"),created:new Date().toISOString(),sessions:[]};
+recipes.unshift(rec);saveData();resetForm();$("saveStatus").textContent="Receita salva. Avalie depois de fumar.";renderRecipes();renderMenu();renderEvaluate()}
+$("saveRecipe").onclick=saveRecipe;
+
+function allRatings(rec){let out=[];(rec.sessions||[]).forEach(s=>{Object.values(s.ratings||{}).forEach(vals=>{let v=vals["Satisfação geral"];if(v>0)out.push(v)})});return out}
+function recipeAverage(rec){let vals=allRatings(rec);return vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1):"—"}
+function canMake(rec){return (rec.ingredients||[]).every(i=>stock.find(s=>s.name===i.name)?.available)}
+function recipeCard(rec,showAvailability=false){let el=document.createElement("article");el.className="recipe";let tags=(rec.ingredients||[]).map(i=>{let s=stock.find(x=>x.name===i.name);let off=showAvailability&&s&&!s.available;return `<span class="tag${off?" off":""}">${escapeHtml(i.name)}${off?" · indisponível":""}</span>`}).join("");
+el.innerHTML=`<h3>${escapeHtml(rec.name)}</h3><div class="meta">Satisfação média · ${recipeAverage(rec)} / 5</div><div class="meta">${(rec.sessions||[]).length} avaliação(ões)</div><div style="margin-top:9px">${tags||'<span class="tag">Sem essências</span>'}</div>`;el.onclick=()=>openDetail(rec.id);return el}
+
+function renderRecipes(){let root=$("recipeList");root.innerHTML="";let q=$("searchRecipes").value.toLowerCase();let found=recipes.filter(r=>r.name.toLowerCase().includes(q)||(r.ingredients||[]).some(i=>i.name.toLowerCase().includes(q)));
+if(!found.length){root.innerHTML='<div class="empty" style="grid-column:1/-1">Nenhuma receita encontrada. Comece montando uma no Laboratório.</div>';return}found.forEach(r=>root.append(recipeCard(r,true)))}
+$("searchRecipes").oninput=renderRecipes;
+
+function renderMenu(){let root=$("menuList");root.innerHTML="";if(!recipes.length){root.innerHTML='<div class="empty" style="grid-column:1/-1">Seu cardápio ainda está vazio.</div>';return}
+let list=menuFilter==="can"?recipes.filter(canMake):recipes;
+if(!list.length){root.innerHTML='<div class="empty" style="grid-column:1/-1">Nenhuma receita pode ser montada com as essências atualmente disponíveis.</div>';return}
+list.forEach(r=>root.append(recipeCard(r,menuFilter==="all")))}
+document.querySelectorAll(".filters button").forEach(b=>b.onclick=()=>{menuFilter=b.dataset.filter;document.querySelectorAll(".filters button").forEach(x=>x.classList.toggle("active",x===b));renderMenu()});
+
+function renderStock(){let root=$("stockList");root.innerHTML="";if(!stock.length){root.innerHTML='<div class="empty">Nenhuma essência cadastrada.</div>';return}
+stock.forEach((s,i)=>{let row=document.createElement("div");row.className="stockrow";row.innerHTML=`<span class="dot" style="background:${s.color};width:14px;height:14px"></span><span class="stockname">${escapeHtml(s.name)}</span><button class="status ${s.available?"on":"off"}">${s.available?"Disponível":"Indisponível"}</button><button class="iconbtn" title="Remover">×</button>`;
+row.querySelector(".status").onclick=()=>{s.available=!s.available;saveData();renderStock();renderLabEssenceSelect();renderMenu()};
+row.querySelector(".iconbtn").onclick=()=>{if(!confirm(`Remover "${s.name}" do catálogo? As receitas antigas continuarão mantendo essa essência no histórico.`))return;stock.splice(i,1);saveData();renderStock();renderLabEssenceSelect();renderMenu()};root.append(row)})}
+$("addStock").onclick=()=>{let name=$("stockName").value.trim();if(!name)return;if(stock.some(s=>s.name.toLowerCase()===name.toLowerCase())){alert("Essa essência já está cadastrada.");return}
+stock.push({name,color:$("stockColor").value,available:true});$("stockName").value="";saveData();renderStock();renderLabEssenceSelect()};
+
+function renderEvaluate(){let sel=$("evalRecipe");let prev=sel.value;sel.innerHTML=recipes.length?recipes.map(r=>`<option value="${r.id}">${escapeHtml(r.name)}</option>`).join(""):'<option value="">Nenhuma receita cadastrada</option>';if(prev&&recipes.some(r=>r.id===prev))sel.value=prev;sel.disabled=!recipes.length;renderEvalRatings();renderEvalHistory()}
+function renderEvalRatings(){let root=$("evalRatings");root.innerHTML="";["Zed","Karine"].forEach(person=>{let title=document.createElement("div");title.className="small";title.style.cssText="margin:12px 0 4px;color:var(--gold);letter-spacing:.12em";title.textContent=person.toUpperCase();root.append(title);criteria.forEach(c=>{let row=document.createElement("div");row.className="ratingrow";let label=document.createElement("span");label.className="small";label.textContent=c;let stars=document.createElement("div");stars.className="stars";stars.dataset.person=person;stars.dataset.criterion=c;stars.dataset.value="0";for(let n=1;n<=5;n++){let b=document.createElement("button");b.className="star";b.textContent="★";b.onclick=()=>{stars.dataset.value=n;[...stars.children].forEach((x,j)=>x.classList.toggle("on",j<n))};stars.append(b)}row.append(label,stars);root.append(row)})})}
+function getEvalRatings(){let r={};document.querySelectorAll("#evalRatings .stars").forEach(s=>{r[s.dataset.person]??={};r[s.dataset.person][s.dataset.criterion]=Number(s.dataset.value)});return r}
+function sessionHtml(sessions){return sessions.map((s,i)=>{let rows=Object.entries(s.ratings||{}).map(([p,v])=>`<div style="margin-top:8px"><b style="color:var(--gold)">${escapeHtml(p)}</b><div class="small">${criteria.map(c=>`${c}: ${v[c]||"—"}`).join(" · ")}</div></div>`).join("");return `<div class="evalcard"><div class="small">Avaliação ${i+1}</div>${rows||'<span class="muted small">Sem notas.</span>'}${s.comments?`<p class="muted small" style="margin:8px 0 0">${escapeHtml(s.comments)}</p>`:""}</div>`}).join("")}
+function renderEvalHistory(){let root=$("evalHistory");let rec=recipes.find(r=>r.id===$("evalRecipe").value);if(!rec){root.innerHTML='<div class="empty">Selecione uma receita para ver as avaliações.</div>';return}
+root.innerHTML=(rec.sessions||[]).length?sessionHtml(rec.sessions):'<div class="empty">Esta receita ainda não possui avaliações.</div>'}
+$("evalRecipe").onchange=renderEvalHistory;
+$("saveEvaluation").onclick=()=>{let rec=recipes.find(r=>r.id===$("evalRecipe").value);if(!rec){$("evalStatus").textContent="Selecione uma receita.";return}
+let ratings=getEvalRatings();let hasAny=Object.values(ratings).some(p=>Object.values(p).some(v=>v>0));if(!hasAny){$("evalStatus").textContent="Registre pelo menos uma nota.";return}
+Object.values(ratings).forEach(p=>Object.keys(p).forEach(k=>{if(p[k]===0)p[k]=null}));
+rec.sessions.push({id:uid(),createdAt:new Date().toISOString(),ratings,comments:$("evalComments").value.trim()});saveData();$("evalComments").value="";renderEvalRatings();renderEvalHistory();renderRecipes();renderMenu();$("evalStatus").textContent="Avaliação registrada."};
+
+function colorFor(i){return i.color||stock.find(s=>s.name===i.name)?.color||"#777"}
+function openDetail(id){let r=recipes.find(x=>x.id===id);if(!r)return;currentDetail=id;$("detailTitle").textContent=r.name;
+let rows=(r.ingredients||[]).map(i=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)"><span style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:${colorFor(i)}"></span>${escapeHtml(i.name)} <span class="muted">· ${escapeHtml(i.measure||"medida não informada")}</span></span><b>${i.percent?escapeHtml(i.percent)+"%":"—"}</b></div>`).join("");
+let bowl=`<div class="bowlwrap"><div class="bowl">${r.drawing?`<img src="${r.drawing}" alt="Montagem do rosh">`:""}<div class="bowlcenter plain"></div></div></div>`;
+$("detailBody").innerHTML=`${bowl}<div class="bowlhint" style="margin-bottom:14px">Visão superior da montagem</div><h3>Composição registrada</h3>${rows||'<p class="muted">Sem composição cadastrada.</p>'}<h3 style="margin-top:16px">Avaliações</h3>${(r.sessions||[]).length?sessionHtml(r.sessions):'<p class="muted">Esta receita ainda não foi avaliada.</p>'}<p class="muted">${escapeHtml(r.buildNotes||"")}</p><p class="muted">${escapeHtml(r.generalNotes||"")}</p>`;$("detailModal").classList.remove("hidden")}
+$("closeDetail").onclick=()=>$("detailModal").classList.add("hidden");
+$("deleteRecipe").onclick=()=>{if(confirm("Excluir esta receita e todo o histórico de avaliações permanentemente deste navegador?")){recipes=recipes.filter(r=>r.id!==currentDetail);saveData();$("detailModal").classList.add("hidden");renderRecipes();renderMenu();renderEvaluate()}};
+
+$("exportData").onclick=()=>{let data={app:"HOOKAH_LAB",version:3,exportedAt:new Date().toISOString(),stock,recipes};let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`hookah-lab-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href)};
+$("importFile").onchange=e=>{let file=e.target.files[0];if(!file)return;let reader=new FileReader();reader.onload=()=>{try{let data=JSON.parse(reader.result);if(data.app!=="HOOKAH_LAB"||!Array.isArray(data.stock)||!Array.isArray(data.recipes))throw new Error("Formato inválido");
+if(!confirm("Importar este backup substituirá os dados atuais. Deseja continuar?"))return;stock=migrateStock(data.stock);recipes=migrateRecipes(data.recipes);saveData();resetForm();renderStock();renderLabEssenceSelect();renderRecipes();renderMenu();renderEvaluate();$("importStatus").textContent="Backup importado com sucesso."}catch(err){$("importStatus").textContent="Não foi possível importar: "+err.message}finally{e.target.value=""}};reader.readAsText(file)};
+
+renderLabEssenceSelect();renderLabEssences();renderPalette();renderComposition();renderStock();renderRecipes();renderMenu();renderEvaluate();
+</script>
+</body>
+</html>
